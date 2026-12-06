@@ -49,7 +49,7 @@ test('older completed and unfinished exercises remain accessible', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'ホームへ', exact: true }).click();
   await page.locator('.history-row').filter({ hasText: '2問の演習' }).click();
-  await expect(page.getByText('QUESTION 01', { exact: false })).toBeVisible();
+  await expect(page.getByText('問1 ·', { exact: false })).toBeVisible();
 });
 test('expired session returns to login and allows signing in again', async ({
   page,
@@ -62,9 +62,7 @@ test('expired session returns to login and allows signing in again', async ({
   await page.getByLabel('パスワード', { exact: true }).fill(password);
   await page.getByLabel('パスワード（確認）', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'アカウントを作成' }).click();
-  await expect(
-    page.getByRole('heading', { name: '一問ずつ、その先へ。' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: '学習記録' })).toBeVisible();
   await context.clearCookies();
   await page
     .getByRole('button', { name: '演習をはじめる', exact: true })
@@ -80,9 +78,7 @@ test('expired session returns to login and allows signing in again', async ({
     .getByRole('button', { name: 'ログイン', exact: true })
     .last()
     .click();
-  await expect(
-    page.getByRole('heading', { name: '一問ずつ、その先へ。' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: '学習記録' })).toBeVisible();
 });
 test('registration, practice, resume, grading, bookmarks, review, password change and login', async ({
   page,
@@ -96,9 +92,7 @@ test('registration, practice, resume, grading, bookmarks, review, password chang
   await page.getByLabel('パスワード', { exact: true }).fill(password);
   await page.getByLabel('パスワード（確認）', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'アカウントを作成' }).click();
-  await expect(
-    page.getByRole('heading', { name: '一問ずつ、その先へ。' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: '学習記録' })).toBeVisible();
   await page.screenshot({
     path: '/tmp/sap-dashboard-desktop.png',
     fullPage: true,
@@ -112,7 +106,7 @@ test('registration, practice, resume, grading, bookmarks, review, password chang
     .getByRole('combobox', { name: '問題数', exact: true })
     .selectOption('3');
   await page.getByRole('button', { name: '演習を開始する' }).click();
-  await expect(page.getByText('QUESTION 01', { exact: false })).toBeVisible();
+  await expect(page.getByText('問1 ·', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'ブックマーク切り替え' }).click();
   await page.getByRole('button', { name: '中断してホームへ' }).click();
   await page.reload();
@@ -190,18 +184,14 @@ test('registration, practice, resume, grading, bookmarks, review, password chang
   );
   await page.getByRole('button', { name: 'メニュー', exact: true }).click();
   await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'おかえりなさい。' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ログイン' })).toBeVisible();
   await page.getByLabel('ユーザーID', { exact: true }).fill(id);
   await page.getByLabel('パスワード', { exact: true }).fill(password + 'new');
   await page
     .getByRole('button', { name: 'ログイン', exact: true })
     .last()
     .click();
-  await expect(
-    page.getByRole('heading', { name: '一問ずつ、その先へ。' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: '学習記録' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 test('API isolates users, hides unanswered solutions, rejects CSRF and duplicate answers', async ({

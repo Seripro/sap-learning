@@ -13,9 +13,7 @@ import {
   LogOut,
   Layers,
   Menu,
-  ShieldCheck,
   Clock3,
-  Target,
   CheckCircle2,
   Circle,
   LoaderCircle,
@@ -30,16 +28,8 @@ import {
 } from '../src/client';
 import './style.css';
 type View = 'home' | 'practice' | 'review' | 'settings' | 'question' | 'result';
-const titles: Record<View, string> = {
-  home: 'ダッシュボード',
-  practice: '演習をはじめる',
-  review: '復習ノート',
-  settings: 'アカウント設定',
-  question: '演習',
-  result: '演習結果',
-};
 const nav = [
-  { id: 'home', label: 'ダッシュボード', icon: LayoutDashboard },
+  { id: 'home', label: '学習記録', icon: LayoutDashboard },
   { id: 'practice', label: '演習をはじめる', icon: BookOpen },
   { id: 'review', label: '復習ノート', icon: RotateCcw },
 ] as const;
@@ -179,10 +169,9 @@ export default function App() {
           </span>
           <span>
             STACK<span className="brand-accent">UP</span>
-            <small>AWS SAP LEARNING</small>
+            <small>AWS SAP 学習</small>
           </span>
         </a>
-        <div className="workspace-label">学習スペース</div>
         <nav>
           {nav.map(({ id, label, icon: Icon }) => (
             <button
@@ -204,20 +193,6 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-note">
-          <ShieldCheck size={22} />
-          <strong>次のレベルの設計力へ。</strong>
-          <p>
-            小さな積み重ねを、
-            <br />
-            プロフェッショナルの力に。
-          </p>
-          <span>
-            Solutions Architect
-            <br />
-            <b>PROFESSIONAL</b>
-          </span>
-        </div>
         <div className="sidebar-bottom">
           <button
             className={'nav-item ' + (view === 'settings' ? 'active' : '')}
@@ -230,7 +205,6 @@ export default function App() {
             <span className="avatar">{user.username[0].toUpperCase()}</span>
             <div>
               <strong>{user.username}</strong>
-              <small>学習アカウント</small>
             </div>
             <button
               className="icon-button"
@@ -264,17 +238,13 @@ export default function App() {
             <button
               className="icon-button mobile-menu"
               aria-label="メニュー"
+              aria-expanded={mobile}
               onClick={() => setMobile(!mobile)}
             >
               <Menu />
             </button>
-            <span>学習スペース</span>
-            <ChevronRight size={14} />
-            <strong>{titles[view]}</strong>
+            <strong>AWS SAP 学習</strong>
           </div>
-          <span className="exam-badge">
-            <span /> AWS SAP · Professional
-          </span>
         </header>
         <main className="content">
           {error && (
@@ -310,66 +280,24 @@ export default function App() {
               {view === 'home' && (
                 <>
                   <div className="page-heading">
-                    <div>
-                      <div className="eyebrow">YOUR LEARNING JOURNEY</div>
-                      <h1>一問ずつ、その先へ。</h1>
-                      <p>
-                        {user.username}さん、今日もAWSの理解を深めましょう。
-                      </p>
-                    </div>
-                    <span className="date-chip">
-                      AWS SAP 学習ダッシュボード
-                    </span>
+                    <h1>学習記録</h1>
+                    <button
+                      className="button primary"
+                      onClick={() => {
+                        setMode('all');
+                        navigate('practice');
+                      }}
+                    >
+                      演習をはじめる <ArrowRight size={17} />
+                    </button>
                   </div>
-                  <section className="hero-card">
-                    <div className="hero-copy">
-                      <span className="pill">AWS CERTIFIED</span>
-                      <h2>
-                        知識をつなげて、
-                        <br />
-                        設計する力に。
-                      </h2>
-                      <p>
-                        問題を解き、理由を理解する。
-                        <br />
-                        Solutions Architect – Professionalへの一歩を。
-                      </p>
-                      <button
-                        className="button light"
-                        onClick={() => {
-                          setMode('all');
-                          navigate('practice');
-                        }}
-                      >
-                        演習をはじめる
-                        <ArrowRight size={17} />
-                      </button>
-                    </div>
-                    <div className="hero-art" aria-hidden="true">
-                      <div className="orbit orbit-one" />
-                      <div className="orbit orbit-two" />
-                      <div className="art-tile tile-back">
-                        <Layers size={37} />
-                      </div>
-                      <div className="art-tile tile-front">
-                        <ShieldCheck size={57} />
-                        <span>PROFESSIONAL</span>
-                      </div>
-                      <span className="art-dot dot-one" />
-                      <span className="art-dot dot-two" />
-                      <span className="art-plus">+</span>
-                    </div>
-                  </section>
                   <div className="stats-grid">
                     <Stat
-                      icon={<BookOpen />}
                       label="解答数"
                       value={String(stats?.answered ?? 0)}
                       suffix="問"
-                      note={`全 ${state.catalog.length} 問のサンプルを収録`}
                     />
                     <Stat
-                      icon={<Target />}
                       label="初回正答率"
                       value={
                         stats?.firstAnswered
@@ -379,10 +307,8 @@ export default function App() {
                           : '—'
                       }
                       suffix={stats?.firstAnswered ? '%' : ''}
-                      note={`${stats?.firstAnswered ?? 0} 問に初めて挑戦`}
                     />
                     <Stat
-                      icon={<CheckCircle2 />}
                       label="全回答の正答率"
                       value={
                         stats?.answered
@@ -390,14 +316,11 @@ export default function App() {
                           : '—'
                       }
                       suffix={stats?.answered ? '%' : ''}
-                      note="繰り返しの解答を含む"
                     />
                     <Stat
-                      icon={<RotateCcw />}
                       label="復習したい問題"
                       value={String(state.wrong.length)}
                       suffix="問"
-                      note="不正解・自信がなかった問題"
                     />
                   </div>
                   {pending && (
@@ -411,8 +334,7 @@ export default function App() {
                       <div>
                         <strong>途中の演習を続ける</strong>
                         <span>
-                          {pending.answered} / {pending.total} 問 回答済み ·
-                          進捗は保存されています
+                          {pending.answered} / {pending.total} 問 回答済み
                         </span>
                       </div>
                       <ArrowRight size={20} />
@@ -422,13 +344,12 @@ export default function App() {
                     <section className="panel">
                       <div className="section-title">
                         <div>
-                          <h2>分野別の学習状況</h2>
-                          <p>得意と苦手を見つけよう</p>
+                          <h2>分野別の正答率</h2>
                         </div>
                         <span className="subtle-label">全回答の正答率</span>
                       </div>
                       <div className="domain-list">
-                        {state.domains.map((d, i) => {
+                        {state.domains.map((d) => {
                           const h = state.history.filter((h) => h.domain === d);
                           const p = percent(
                             h.filter((h) => h.correct).length,
@@ -444,9 +365,6 @@ export default function App() {
                                 navigate('practice');
                               }}
                             >
-                              <span className={'domain-icon color-' + i}>
-                                <Layers size={19} />
-                              </span>
                               <div className="domain-info">
                                 <div>
                                   <strong>{d}</strong>
@@ -473,8 +391,7 @@ export default function App() {
                     <section className="panel review-panel">
                       <div className="section-title">
                         <div>
-                          <h2>復習で、理解を確かなものに。</h2>
-                          <p>もう一度考えることが、力になる。</p>
+                          <h2>復習</h2>
                         </div>
                       </div>
                       <button
@@ -489,7 +406,6 @@ export default function App() {
                         </span>
                         <div>
                           <strong>間違えた・自信がない問題</strong>
-                          <small>判断のポイントを振り返る</small>
                         </div>
                         <b>{state.wrong.length}</b>
                         <ChevronRight size={16} />
@@ -506,32 +422,22 @@ export default function App() {
                         </span>
                         <div>
                           <strong>ブックマーク</strong>
-                          <small>気になった問題をもう一度</small>
                         </div>
                         <b>{state.bookmarks.length}</b>
                         <ChevronRight size={16} />
                       </button>
-                      <div className="tip">
-                        <span>LEARNING TIP</span>
-                        <p>
-                          正解だけでなく「ほかの選択肢がなぜ違うのか」も説明できると、理解が深まります。
-                        </p>
-                      </div>
                     </section>
                   </div>
                   <section className="panel recent-panel">
                     <div className="section-title">
                       <div>
                         <h2>最近の演習</h2>
-                        <p>積み重ねた学習の記録</p>
                       </div>
                     </div>
                     {!state.exercises.length ? (
                       <div className="empty-inline">
                         <BookOpen size={24} />
-                        <span>
-                          まだ演習の記録はありません。最初の一歩をはじめましょう。
-                        </span>
+                        <span>演習の記録はありません。</span>
                       </div>
                     ) : (
                       state.exercises.slice(0, historyLimit).map((e) => (
@@ -579,13 +485,8 @@ export default function App() {
               )}
               {view === 'practice' && (
                 <>
-                  <PageHeading
-                    eyebrow="PRACTICE"
-                    title="今日の演習を設定する"
-                    text="分野と問題数を選んで、自分のペースで進めましょう。"
-                  />
+                  <PageHeading title="演習設定" />
                   <section className="panel form-panel">
-                    <h2>演習設定</h2>
                     <label className="field">
                       出題範囲
                       <select
@@ -623,7 +524,7 @@ export default function App() {
                       </select>
                     </label>
                     <p className="help">
-                      対象の問題が指定数より少ない場合は、対象の全問を出題します。回答ごとに解説を確認でき、進捗は自動保存されます。
+                      対象が指定数に満たない場合は全問出題します。進捗は自動保存されます。
                     </p>
                     <div className="sample-note">
                       収録中の問題は動作確認用のサンプルです。本番レベルの予想問題ではありません。
@@ -642,9 +543,8 @@ export default function App() {
               {view === 'review' && (
                 <>
                   <PageHeading
-                    eyebrow="REVIEW NOTE"
-                    title="振り返りを、次の正解へ。"
-                    text="不正解や自信がなかった問題は、直近の解答に基づいて表示します。"
+                    title="復習ノート"
+                    text="直近の解答に基づく復習リストです。"
                   />
                   <div className="tabs">
                     <button
@@ -680,9 +580,6 @@ export default function App() {
                       <div className="empty-state">
                         <CheckCircle2 size={36} />
                         <h3>復習する問題はまだありません</h3>
-                        <p>
-                          演習で間違えた問題や、保存した問題がここに表示されます。
-                        </p>
                       </div>
                     ) : (
                       state.catalog
@@ -769,15 +666,10 @@ export default function App() {
                       </button>
                     </div>
                     <div className="eyebrow">
-                      QUESTION {String(index + 1).padStart(2, '0')} ·{' '}
+                      問{index + 1} ·{' '}
                       {q.type === 'multiple' ? '複数選択' : '単一選択'}
                     </div>
                     <h1 className="question-text">{q.question}</h1>
-                    <div className="service-tags">
-                      {q.services.map((s) => (
-                        <span key={s}>{s}</span>
-                      ))}
-                    </div>
                     <div className="choices">
                       {q.choices.map((choice) => {
                         const chosen = (
@@ -842,7 +734,6 @@ export default function App() {
                           自信がないので、あとで復習する
                         </label>
                         <div className="question-actions">
-                          <p>回答を確定すると解説が表示されます。</p>
                           <button
                             className="button primary"
                             disabled={!selected.length || busy}
@@ -873,11 +764,7 @@ export default function App() {
                           }
                         >
                           {q.answer.correct ? <CheckCircle2 /> : <X />}
-                          <h2>
-                            {q.answer.correct
-                              ? '正解です！'
-                              : 'もう一度、ポイントを確認しましょう'}
-                          </h2>
+                          <h2>{q.answer.correct ? '正解' : '不正解'}</h2>
                           <span>
                             正解：
                             {q.answer.correctAnswers
@@ -951,11 +838,7 @@ export default function App() {
               )}
               {view === 'result' && exercise && (
                 <>
-                  <PageHeading
-                    eyebrow="PRACTICE COMPLETE"
-                    title="おつかれさまでした。"
-                    text="解説を振り返って、次の学習につなげましょう。"
-                  />
+                  <PageHeading title="演習結果" />
                   <section className="panel result-panel">
                     <span className="result-icon">
                       <CheckCircle2 size={42} />
@@ -1026,7 +909,6 @@ export default function App() {
               {view === 'settings' && (
                 <>
                   <PageHeading
-                    eyebrow="ACCOUNT"
                     title="アカウント設定"
                     text={`ログイン中のユーザー：${user.username}`}
                   />
@@ -1044,9 +926,6 @@ export default function App() {
                 </>
               )}
               <footer className="footer">
-                <span>
-                  STACKUP <span>·</span> Learn. Understand. Build.
-                </span>
                 <span>AWS非公式の学習アプリ · サンプル問題収録</span>
               </footer>
             </>
@@ -1056,49 +935,32 @@ export default function App() {
     </div>
   );
 }
-function PageHeading({
-  eyebrow,
-  title,
-  text,
-}: {
-  eyebrow: string;
-  title: string;
-  text: string;
-}) {
+function PageHeading({ title, text }: { title: string; text?: string }) {
   return (
     <div className="page-heading">
       <div>
-        <div className="eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
-        <p>{text}</p>
+        {text && <p>{text}</p>}
       </div>
     </div>
   );
 }
 function Stat({
-  icon,
   label,
   value,
   suffix,
-  note,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string;
   suffix: string;
-  note: string;
 }) {
   return (
     <section className="stat-card">
-      <div className="stat-top">
-        <span>{label}</span>
-        <span className="stat-icon">{icon}</span>
-      </div>
+      <span>{label}</span>
       <div className="stat-value">
         {value}
         <span>{suffix}</span>
       </div>
-      <p>{note}</p>
     </section>
   );
 }
@@ -1126,43 +988,12 @@ function Auth({
   }
   return (
     <div className="auth-page">
-      <div className="auth-visual">
-        <div className="brand">
-          <span className="brand-icon">
-            <Layers />
-          </span>
-          <span>
-            STACKUP<small>AWS SAP LEARNING</small>
-          </span>
-        </div>
-        <div>
-          <div className="eyebrow">BUILD YOUR NEXT CHAPTER</div>
-          <h1>
-            知る。その先の、
-            <br />
-            設計する力へ。
-          </h1>
-          <p>
-            AWS Solutions Architect – Professional
-            <br />
-            一問ずつ、理解を積み重ねよう。
-          </p>
-          <div className="auth-art">
-            <ShieldCheck size={110} />
-            <span>PROFESSIONAL</span>
-          </div>
-        </div>
-        <small>AWS非公式の学習アプリ</small>
-      </div>
       <main className="auth-main">
+        <div className="auth-brand">
+          STACKUP <span>AWS SAP 学習</span>
+        </div>
         <div className="auth-card">
-          <span className="tag">YOUR LEARNING SPACE</span>
-          <h1>{register ? '学習をはじめましょう' : 'おかえりなさい。'}</h1>
-          <p>
-            {register
-              ? '自分だけの学習記録を作成しましょう。'
-              : 'ログインして、前回の続きから。'}
-          </p>
+          <h1>{register ? '新規登録' : 'ログイン'}</h1>
           <div className="tabs">
             <button
               className={!register ? 'selected' : ''}
@@ -1201,9 +1032,11 @@ function Auth({
                 autoComplete="username"
                 placeholder="例：aws_learner"
               />
-              <small>
-                半角英数字・_、3〜24文字（大文字と小文字は区別しません）
-              </small>
+              {register && (
+                <small>
+                  半角英数字・_、3〜24文字。大文字と小文字は区別しません。
+                </small>
+              )}
             </label>
             <label className="field">
               パスワード
@@ -1230,9 +1063,11 @@ function Auth({
                 />
               </label>
             )}
-            <div className="sample-note">
-              メールアドレスは不要です。パスワードを忘れた場合、アカウントを復旧できません。安全な場所に保管してください。
-            </div>
+            {register && (
+              <p className="sample-note">
+                パスワードを忘れるとアカウントを復旧できません。
+              </p>
+            )}
             <button
               className="button primary full"
               disabled={busy}
@@ -1248,7 +1083,9 @@ function Auth({
               <ArrowRight size={17} />
             </button>
           </form>
-          <p className="auth-footnote">収録問題は動作確認用のサンプルです。</p>
+          <p className="auth-footnote">
+            AWS非公式 · 動作確認用のサンプル問題を収録
+          </p>
         </div>
       </main>
     </div>
